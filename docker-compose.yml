@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # The FastAPI Backend running our LangGraph Logic
+  api:
+    build: .
+    container_name: lang_api
+    ports:
+      - "8000:8000"
+    # Map your local .env file so the container can access your API keys
+    env_file:
+      - .env
+    # Volume mapping for hot-reloading (syncs your local files to the container)
+    volumes:
+      - .:/app
+    # Overwrite the command to enable hot-reloading for development
+    command: uvicorn server:app --host 0.0.0.0 --port 8000 --reload
+    restart: unless-stopped
+
+  # The Langflow Visual IDE
+  langflow:
+    build: .
+    container_name: lang_visual_ide
+    ports:
+      - "7860:7860"
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    # Run the langflow CLI tool instead of FastAPI
+    command: python -m langflow run --host 0.0.0.0 --port 7860
+    restart: unless-stopped
